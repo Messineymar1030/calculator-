@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BalanceEdge — Mohit's Pricing Section</title>
+<style>
+:root{
+  --g:#1B4D2E;--gm:#2E7D4F;--gl:#4CAF50;--gp:#E8F5E9;
+  --w:#ffffff;--off:#F5FAF6;--s:#37474F;--m:#78909C;
+  --gold:#F9A825;--red:#C62828;--blue:#1565C0;
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:var(--sans);background:#0d1f14;overflow:hidden;height:100vh;width:100vw;-webkit-font-smoothing:antialiased}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;height:48px;
+  background:rgba(15,30,19,.97);border-bottom:1px solid rgba(76,175,80,.15);
+  display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem}
+.nav-left{display:flex;align-items:center;gap:.75rem}
+.nav-logo{width:30px;height:30px;border-radius:50%;background:var(--gl);
+  display:grid;place-items:center;flex-shrink:0}
+.nav-logo svg{width:16px;height:16px;fill:#fff}
+.nav-brand{font-family:var(--serif);font-size:16px;color:#fff;font-weight:700;font-style:italic}
+.nav-sub{font-size:11px;color:rgba(165,214,167,.55);margin-left:.2rem}
+.nav-right{display:flex;align-items:center;gap:.5rem}
+.nav-counter{font-size:12px;color:rgba(165,214,167,.7);padding:0 .75rem;font-weight:500;min-width:60px;text-align:center}
+.btn{background:rgba(76,175,80,.12);border:1px solid rgba(76,175,80,.3);
+  color:rgba(255,255,255,.8);padding:.3rem .9rem;border-radius:6px;
+  font-size:12px;cursor:pointer;transition:all .18s;font-weight:500}
+.btn:hover{background:rgba(76,175,80,.25);color:#fff}
+.btn:disabled{opacity:.3;cursor:default}
+
+.prog{position:fixed;top:48px;left:0;right:0;height:2px;background:rgba(255,255,255,.06);z-index:199}
+.prog-fill{height:100%;background:var(--gl);transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+.dots{position:fixed;right:1.5rem;top:50%;transform:translateY(-50%);z-index:199;
+  display:flex;flex-direction:column;gap:.5rem}
+.dot{width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(76,175,80,.4);
+  cursor:pointer;transition:all .2s}
+.dot.on{background:var(--gl);border-color:var(--gl);transform:scale(1.2)}
+
+.hint{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);font-size:10px;
+  color:rgba(255,255,255,.2);letter-spacing:.08em;z-index:199}
+
+.deck{position:fixed;inset:50px 0 0 0;overflow:hidden}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;
+  transition:opacity .5s ease,transform .5s cubic-bezier(.4,0,.2,1);
+  transform:translateX(60px)}
+.slide.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.slide.prev{opacity:0;transform:translateX(-60px)}
+
+.bg-dark{background:var(--g)}
+.bg-light{background:var(--off)}
+.bg-mid{background:#142b1c}
+.bg-split{display:grid;grid-template-columns:1fr 1fr;height:100%}
+
+.panel{padding:2.4rem 2.8rem;display:flex;flex-direction:column;
+  justify-content:center;overflow:hidden}
+.panel-dark{background:var(--g)}
+.panel-light{background:var(--off)}
+.panel-mid{background:#142b1c}
+
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;margin-bottom:.55rem;opacity:.65}
+.ey-light{color:#a5d6a7}.ey-dark{color:var(--gm)}
+
+h2.title{font-family:var(--serif);font-size:clamp(1.5rem,2.4vw,2.3rem);
+  line-height:1.12;letter-spacing:-.02em}
+h2.title.wh{color:#fff}h2.title.dk{color:var(--g)}
+
+.accent-line{width:36px;height:3px;background:var(--gl);border-radius:2px;margin:.7rem 0}
+.accent-line.sm{width:24px;height:2px}
+
+.sub{font-size:.83rem;line-height:1.6;margin-top:.45rem}
+.sub.lt{color:rgba(255,255,255,.72)}.sub.dk{color:var(--s)}
+
+.snum{position:absolute;bottom:1.2rem;right:1.5rem;font-size:.68rem;
+  color:rgba(255,255,255,.2);letter-spacing:.06em}
+.snum.dk{color:rgba(55,71,79,.3)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .animate{animation:fadeUp .55s ease forwards;opacity:0}
+.slide.active .animate:nth-child(1){animation-delay:.05s}
+.slide.active .animate:nth-child(2){animation-delay:.15s}
+.slide.active .animate:nth-child(3){animation-delay:.25s}
+.slide.active .animate:nth-child(4){animation-delay:.35s}
+.slide.active .animate:nth-child(5){animation-delay:.45s}
+
+/* ─── SLIDE 1 — STRATEGY (with Individual/Group toggle) ─── */
+.toggle-wrap{display:inline-flex;background:rgba(0,0,0,.3);border-radius:30px;
+  padding:4px;border:1px solid rgba(76,175,80,.25);margin-top:.6rem}
+.toggle-btn{padding:.45rem 1.5rem;border-radius:25px;font-size:.78rem;font-weight:700;
+  cursor:pointer;color:rgba(255,255,255,.55);transition:all .25s;
+  border:none;background:transparent;letter-spacing:.02em;user-select:none;
+  display:flex;align-items:center;gap:.4rem;font-family:inherit}
+.toggle-btn.on{background:var(--gl);color:#fff;box-shadow:0 2px 12px rgba(76,175,80,.4)}
+.toggle-btn:hover:not(.on){color:rgba(255,255,255,.85)}
+.toggle-icon{font-size:1rem}
+
+.pkg-view{display:none}
+.pkg-view.on{display:grid}
+
+.pkgs-grp{grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1rem;flex:1}
+.pkgs-ind{grid-template-columns:repeat(2,1fr);gap:.85rem;margin-top:1rem;flex:1}
+
+.pkg{border-radius:12px;overflow:hidden;transition:transform .25s;display:flex;flex-direction:column}
+.pkg:hover{transform:translateY(-4px)}
+.pkg-s{background:rgba(255,255,255,.05);border:1px solid rgba(165,214,167,.22)}
+.pkg-g{background:rgba(255,255,255,.09);border:2px solid var(--gl)}
+.pkg-i{background:rgba(255,255,255,.05);border:1px solid rgba(165,214,167,.22)}
+.pkg-ind1{background:rgba(249,168,37,.06);border:2px solid rgba(249,168,37,.5)}
+.pkg-ind2{background:rgba(249,168,37,.06);border:1px solid rgba(249,168,37,.3)}
+
+.pkg-head{padding:1rem 1.15rem .75rem}
+.pkg-badge{display:inline-block;font-size:8.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:3px 9px;border-radius:9px;margin-bottom:.45rem}
+.pb-pop{background:var(--gold);color:#3e2723}
+.pb-ent{background:rgba(165,214,167,.25);color:#a5d6a7}
+.pb-str{background:rgba(33,150,243,.2);color:#90caf9}
+.pb-ind{background:var(--gold);color:#3e2723}
+.pb-ind2{background:rgba(249,168,37,.25);color:var(--gold)}
+
+.pkg-name{font-family:var(--serif);font-size:1.15rem;color:#fff;line-height:1.2;font-style:italic}
+.pkg-price{font-family:var(--serif);font-size:1.9rem;color:#fff;line-height:1;margin:.15rem 0 .1rem}
+.pkg-range{font-size:.7rem;color:#a5d6a7;font-style:italic}
+
+.pkg-body{padding:.65rem 1.15rem 1rem;border-top:1px solid rgba(165,214,167,.12);flex:1}
+.pkg-feat{font-size:.76rem;color:rgba(255,255,255,.78);line-height:1.5;
+  margin-bottom:.3rem;display:flex;align-items:center;gap:.45rem}
+.pkg-feat::before{content:'';width:5px;height:5px;border-radius:50%;
+  background:var(--gl);flex-shrink:0}
+.pkg-foot{background:rgba(0,0,0,.18);padding:.5rem 1.15rem;
+  font-size:.7rem;color:#a5d6a7;font-style:italic}
+
+/* ─── PRICING MODELS (3-strip) ─── */
+.pricing-models{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem;margin-top:.8rem}
+.pmod{border-radius:10px;overflow:hidden}
+.pmod-head{padding:.55rem .9rem;font-size:.7rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em}
+.pmod-body{padding:.65rem .9rem;font-size:.73rem;line-height:1.55}
+.pm-sprint{border:1px solid rgba(165,214,167,.3)}
+.pm-sprint .pmod-head{background:rgba(76,175,80,.2);color:#a5d6a7}
+.pm-sprint .pmod-body{background:rgba(76,175,80,.07);color:rgba(255,255,255,.8)}
+.pm-sub{border:2px solid var(--gold)}
+.pm-sub .pmod-head{background:rgba(249,168,37,.25);color:var(--gold)}
+.pm-sub .pmod-body{background:rgba(249,168,37,.06);color:rgba(255,255,255,.85)}
+.pm-token{border:1px solid rgba(33,150,243,.35)}
+.pm-token .pmod-head{background:rgba(33,150,243,.18);color:#90caf9}
+.pm-token .pmod-body{background:rgba(33,150,243,.05);color:rgba(255,255,255,.8)}
+
+/* ─── SLIDE 2 — CALCULATOR ─── */
+.calc-wrap{border-radius:12px;overflow:hidden;border:1px solid rgba(76,175,80,.25);
+  background:rgba(10,25,14,.6);margin-top:.9rem}
+
+.calc-mode-toggle{display:flex;background:rgba(0,0,0,.4);
+  border-bottom:1px solid rgba(76,175,80,.2)}
+.cmode{flex:1;padding:.65rem .5rem;text-align:center;cursor:pointer;
+  font-size:.78rem;font-weight:700;color:rgba(255,255,255,.5);
+  transition:all .2s;border-bottom:2px solid transparent;
+  display:flex;align-items:center;justify-content:center;gap:.4rem;user-select:none}
+.cmode:hover{color:rgba(255,255,255,.8)}
+.cmode.on{color:#fff;background:rgba(76,175,80,.12);border-bottom-color:var(--gl)}
+
+.calc-pkg-tabs{display:grid}
+.calc-pkg-tabs.grp{grid-template-columns:repeat(3,1fr)}
+.calc-pkg-tabs.ind{grid-template-columns:repeat(2,1fr)}
+
+.ctab{padding:.65rem .5rem;text-align:center;cursor:pointer;
+  transition:all .2s;border-bottom:2px solid transparent;user-select:none}
+.ctab:hover{background:rgba(255,255,255,.05)}
+.ctab.on{border-bottom-color:var(--gl)}
+.ctab:not(.on){opacity:.5}
+.ctab .cp{font-family:var(--serif);font-size:1.1rem;color:#fff;
+  display:block;line-height:1;font-style:italic}
+.ctab .cn{font-size:.68rem;color:#a5d6a7;margin-top:.15rem}
+
+.calc-inputs{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;
+  padding:.85rem 1rem;border-top:1px solid rgba(76,175,80,.12)}
+.calc-inputs.single{grid-template-columns:1fr}
+.ci label{font-size:.68rem;color:#a5d6a7;font-weight:600;text-transform:uppercase;
+  letter-spacing:.07em;display:block;margin-bottom:.4rem}
+.ci input[type=range]{width:100%;accent-color:var(--gl);cursor:pointer}
+.ci .cv{font-size:.68rem;color:rgba(165,214,167,.4);margin-top:.22rem;
+  display:flex;justify-content:space-between}
+
+.calc-out{display:grid;grid-template-columns:repeat(3,1fr);padding:.7rem 1rem;
+  gap:.5rem;border-top:1px solid rgba(76,175,80,.12);background:rgba(0,0,0,.25)}
+.co .co-v{font-family:var(--serif);font-size:1.2rem;color:#fff;line-height:1}
+.co .co-v.gd{color:var(--gold)}
+.co .co-l{font-size:.66rem;color:#a5d6a7;margin-top:.18rem}
+
+.breakdown-box{margin-top:0}
+.bd-card{border-radius:10px;padding:.85rem 1.1rem;margin-bottom:.65rem}
+.bd-green{background:rgba(76,175,80,.1);border:1px solid rgba(76,175,80,.25)}
+.bd-gold{background:rgba(249,168,37,.08);border:1px solid rgba(249,168,37,.25)}
+.bd-grey{background:rgba(255,255,255,.04);border:1px solid rgba(165,214,167,.15)}
+.bd-label{font-size:.7rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.07em;margin-bottom:.3rem}
+.bd-green .bd-label{color:var(--gl)}
+.bd-gold .bd-label{color:var(--gold)}
+.bd-grey .bd-label{color:#a5d6a7}
+.bd-body{font-size:.79rem;color:rgba(255,255,255,.78);line-height:1.65}
+
+/* ─── SLIDE 3 — ANALYSIS ─── */
+.bench-tbl{margin-top:.7rem;border-radius:10px;overflow:hidden;
+  border:1px solid rgba(200,230,201,.25)}
+table.tbl{width:100%;border-collapse:collapse;font-size:.76rem}
+table.tbl th{background:var(--g);color:#fff;padding:.55rem .85rem;text-align:left;
+  font-weight:600;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase}
+table.tbl td{padding:.52rem .85rem;border-bottom:1px solid rgba(200,230,201,.15);
+  color:var(--s);vertical-align:middle}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl tr.be td{background:var(--gp);font-weight:600;color:var(--g)}
+table.tbl tr:nth-child(even):not(.be) td{background:rgba(232,245,233,.4)}
+
+.ctag{display:inline-block;font-size:.62rem;font-weight:700;
+  padding:2px 7px;border-radius:8px}
+.ctag-be{background:var(--g);color:#fff}
+.ctag-low{background:#E8F5E9;color:#2E7D4F}
+.ctag-mid{background:#FFF9C4;color:#E65100}
+.ctag-hi{background:#FFEBEE;color:var(--red)}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.85rem}
+.stat{border-radius:10px;padding:.85rem 1rem;
+  background:rgba(255,255,255,.06);border:1px solid rgba(165,214,167,.18)}
+.stat .n{font-family:var(--serif);font-size:1.6rem;line-height:1;color:#fff}
+.stat .n.gd{color:var(--gold)}.stat .n.gl{color:var(--gl)}
+.stat .l{font-size:.72rem;color:#a5d6a7;line-height:1.4;margin-top:.3rem}
+.stat .src{font-size:.62rem;color:rgba(165,214,167,.4);margin-top:.35rem;font-style:italic}
+
+.philo-box{background:rgba(76,175,80,.1);border:1px solid rgba(76,175,80,.28);
+  border-radius:10px;padding:.9rem 1.05rem;margin-top:.7rem}
+.philo-title{font-size:.74rem;font-weight:700;color:var(--gl);margin-bottom:.4rem}
+.philo-list{display:flex;flex-direction:column;gap:.4rem}
+.philo-item{display:flex;gap:.55rem;align-items:flex-start}
+.philo-dot{width:6px;height:6px;border-radius:50%;background:var(--gl);
+  flex-shrink:0;margin-top:.45rem}
+.philo-text{font-size:.76rem;color:rgba(255,255,255,.78);line-height:1.55}
+.philo-text strong{color:#fff;font-weight:700}
+
+.obj-list{display:flex;flex-direction:column;gap:.55rem;margin-top:.75rem}
+.obj{background:#fff;border-radius:10px;border:1px solid rgba(46,125,79,.18);
+  border-left:3px solid var(--gl);padding:.7rem .95rem;
+  box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.obj-q{font-size:.77rem;font-weight:600;color:var(--g);font-style:italic;margin-bottom:.25rem}
+.obj-a{font-size:.74rem;color:var(--s);line-height:1.55}
+
+.callout-mid{background:rgba(249,168,37,.08);border:1px solid rgba(249,168,37,.3);
+  border-radius:10px;padding:.85rem 1.05rem;margin-top:.7rem}
+.callout-mid-title{font-size:.74rem;font-weight:700;color:var(--gold);margin-bottom:.35rem}
+.callout-mid-body{font-size:.76rem;color:rgba(255,255,255,.78);line-height:1.6}
+.callout-mid-body strong{color:var(--gold)}
+
+.src-line{font-size:.66rem;color:rgba(165,214,167,.35);margin-top:.45rem}
+.src-line.d{color:rgba(55,71,79,.5)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-left">
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 5.25-8 5.25A4.91 4.91 0 0010 6c0-.34.04-.67.08-1L10 5C10 5 8 8 8 10c0 3 2 5 2 5s.5-2 1.5-3C13 11 17 8 17 8z"/></svg>
+    </div>
+    <span class="nav-brand">BalanceEdge</span>
+    <span class="nav-sub">&nbsp;· Mohit · Pricing</span>
+  </div>
+  <div class="nav-right">
+    <button class="btn" id="prevBtn" onclick="go(-1)" disabled>&#8592; Prev</button>
+    <span class="nav-counter" id="counter">1 / 3</span>
+    <button class="btn" id="nextBtn" onclick="go(1)">Next &#8594;</button>
+  </div>
+</nav>
+<div class="prog"><div class="prog-fill" id="progFill" style="width:33.33%"></div></div>
+<div class="dots" id="dotWrap"></div>
+<span class="hint">&#8592; &#8594; arrow keys to navigate</span>
+
+<div class="deck">
+
+<!-- ════════ SLIDE 1 — STRATEGY + PACKAGES (with toggle) ════════ -->
+<div class="slide active bg-dark" id="s0">
+  <div style="height:100%;display:flex;flex-direction:column;padding:1.6rem 2.8rem 1.2rem">
+    <div class="animate" style="display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem">
+      <div style="flex:1">
+        <span class="eyebrow ey-light">Pricing Strategy &nbsp;·&nbsp; Mohit</span>
+        <h2 class="title wh" style="font-size:clamp(1.4rem,2.1vw,2rem)">Two tracks for two buyers — <em>individuals and teams</em></h2>
+        <div class="accent-line"></div>
+      </div>
+      <div class="toggle-wrap" style="flex-shrink:0">
+        <button class="toggle-btn on" id="tIndBtn" onclick="togglePkgs('ind')">
+          <span class="toggle-icon">👤</span> Individual
+        </button>
+        <button class="toggle-btn" id="tGrpBtn" onclick="togglePkgs('grp')">
+          <span class="toggle-icon">👥</span> Group
+        </button>
+      </div>
+    </div>
+
+    <!-- INDIVIDUAL view (default) -->
+    <div class="pkg-view pkgs-ind on" id="viewInd">
+      <div class="pkg pkg-ind1">
+        <div class="pkg-head">
+          <div class="pkg-badge pb-ind">⭐ Recommended</div>
+          <div class="pkg-name">1:1 Coaching · Per Session</div>
+          <div class="pkg-price">$400</div>
+          <div class="pkg-range">Single session &nbsp;·&nbsp; pay-as-you-go</div>
+        </div>
+        <div class="pkg-body">
+          <div class="pkg-feat">60-minute 1:1 with qualified coach</div>
+          <div class="pkg-feat">Goal-setting + behaviour change</div>
+          <div class="pkg-feat">Nervous system regulation methodology</div>
+          <div class="pkg-feat">Written session summary</div>
+          <div class="pkg-feat">No lock-in commitment</div>
+        </div>
+        <div class="pkg-foot">Entry point — first invoice → proof → repeat</div>
+      </div>
+      <div class="pkg pkg-ind2">
+        <div class="pkg-head">
+          <div class="pkg-badge pb-ind2">Subscription</div>
+          <div class="pkg-name">1:1 Coaching · Monthly Plan</div>
+          <div class="pkg-price">$1,200<span style="font-size:.85rem;color:#a5d6a7;font-style:normal">/mo</span></div>
+          <div class="pkg-range">3 sessions/month &nbsp;·&nbsp; quarterly review</div>
+        </div>
+        <div class="pkg-body">
+          <div class="pkg-feat">3 × 60-minute sessions per month</div>
+          <div class="pkg-feat">Dedicated coach assignment</div>
+          <div class="pkg-feat">Quarterly progress review + plan</div>
+          <div class="pkg-feat">Token bundle option available</div>
+          <div class="pkg-feat">Cancel anytime after 3 months</div>
+        </div>
+        <div class="pkg-foot">Predictable revenue · higher LTV · lower CAC</div>
+      </div>
+    </div>
+
+    <!-- GROUP view -->
+    <div class="pkg-view pkgs-grp" id="viewGrp">
+      <div class="pkg pkg-s">
+        <div class="pkg-head">
+          <div class="pkg-badge pb-ent">Team · Entry</div>
+          <div class="pkg-name">Starter Sprint</div>
+          <div class="pkg-price">$2,800</div>
+          <div class="pkg-range">Up to 15 people &nbsp;·&nbsp; +$90/add.</div>
+        </div>
+        <div class="pkg-body">
+          <div class="pkg-feat">3 group coaching sessions</div>
+          <div class="pkg-feat">1 qualified coach</div>
+          <div class="pkg-feat">Intake survey</div>
+          <div class="pkg-feat">1-page written report</div>
+          <div class="pkg-feat">Below manager sign-off limit</div>
+        </div>
+        <div class="pkg-foot">Upgrade to Growth: +$1,200</div>
+      </div>
+      <div class="pkg pkg-g">
+        <div class="pkg-head">
+          <div class="pkg-badge pb-pop">Most Popular</div>
+          <div class="pkg-name">Growth Sprint</div>
+          <div class="pkg-price">$4,000</div>
+          <div class="pkg-range">15–50 people &nbsp;·&nbsp; +$130/add.</div>
+        </div>
+        <div class="pkg-body">
+          <div class="pkg-feat">3 sessions + manager debrief</div>
+          <div class="pkg-feat">2 coaches</div>
+          <div class="pkg-feat">Tailored intake analysis</div>
+          <div class="pkg-feat">2-page recommendations report</div>
+          <div class="pkg-feat">Measurable before/after data</div>
+        </div>
+        <div class="pkg-foot">Upgrade to Impact: +$2,500</div>
+      </div>
+      <div class="pkg pkg-i">
+        <div class="pkg-head">
+          <div class="pkg-badge pb-str">Strategic Partner</div>
+          <div class="pkg-name">Impact Sprint</div>
+          <div class="pkg-price">$6,500</div>
+          <div class="pkg-range">50+ people &nbsp;·&nbsp; +$200/add.</div>
+        </div>
+        <div class="pkg-body">
+          <div class="pkg-feat">3 sessions + senior leader briefing</div>
+          <div class="pkg-feat">3 coaches</div>
+          <div class="pkg-feat">Post-survey + advanced report</div>
+          <div class="pkg-feat">6–12 month roadmap</div>
+          <div class="pkg-feat">Renewal pathway built in</div>
+        </div>
+        <div class="pkg-foot">Strategic partner positioning</div>
+      </div>
+    </div>
+
+    <!-- Three buying models strip -->
+    <div class="animate" style="margin-top:.8rem">
+      <div style="font-size:.7rem;color:rgba(165,214,167,.55);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem">Three ways clients can buy</div>
+      <div class="pricing-models">
+        <div class="pmod pm-sprint">
+          <div class="pmod-head">One-Off</div>
+          <div class="pmod-body"><strong>Best for:</strong> first-time buyers testing BalanceEdge. <strong>Goal:</strong> first invoice → proof → repeat.</div>
+        </div>
+        <div class="pmod pm-sub">
+          <div class="pmod-head">⭐ Subscription (Preferred)</div>
+          <div class="pmod-body"><strong>Best for:</strong> ongoing clients. Monthly retainer, predictable revenue, higher LTV, lower CAC.</div>
+        </div>
+        <div class="pmod pm-token">
+          <div class="pmod-head">Token Bundle</div>
+          <div class="pmod-body"><strong>Best for:</strong> companies wanting flexibility. Buy credits, employees self-select sessions.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="animate" style="font-size:.65rem;color:rgba(165,214,167,.3);margin-top:.55rem;text-align:center">Pricing reflects performance outcomes · benchmarked against AU corporate wellness market (IMARC Group, 2025) · coaches paid hourly — delivery cost factored in</div>
+  </div>
+  <span class="snum">1 / 3</span>
+</div>
+
+<!-- ════════ SLIDE 2 — LIVE CALCULATOR ════════ -->
+<div class="slide bg-mid" id="s1">
+  <div class="bg-split" style="height:100%">
+    <div class="panel panel-mid">
+      <div class="animate"><span class="eyebrow ey-light">Live Pricing Calculator &nbsp;·&nbsp; Mohit</span></div>
+      <div class="animate">
+        <h2 class="title wh">Configure a<br><em>real client quote</em></h2>
+        <div class="accent-line"></div>
+        <p class="sub lt">Switch between Individual and Group pricing. Adjust live during pitches.</p>
+      </div>
+      <div class="calc-wrap animate">
+
+        <!-- Individual / Group toggle inside calculator -->
+        <div class="calc-mode-toggle">
+          <div class="cmode on" id="cmIndBtn" onclick="setCalcMode('ind')">
+            <span>👤</span> Individual
+          </div>
+          <div class="cmode" id="cmGrpBtn" onclick="setCalcMode('grp')">
+            <span>👥</span> Group / Team
+          </div>
+        </div>
+
+        <!-- INDIVIDUAL tabs -->
+        <div class="calc-pkg-tabs ind" id="calcTabsInd">
+          <div class="ctab on" data-p="ind-single" onclick="cpkg(this,'ind')">
+            <span class="cp">$400</span><span class="cn">Per Session</span>
+          </div>
+          <div class="ctab" data-p="ind-sub" onclick="cpkg(this,'ind')">
+            <span class="cp">$1,200/mo</span><span class="cn">Monthly Plan</span>
+          </div>
+        </div>
+
+        <!-- GROUP tabs -->
+        <div class="calc-pkg-tabs grp" id="calcTabsGrp" style="display:none">
+          <div class="ctab on" data-p="starter" onclick="cpkg(this,'grp')">
+            <span class="cp">$2,800</span><span class="cn">Starter</span>
+          </div>
+          <div class="ctab" data-p="growth" onclick="cpkg(this,'grp')">
+            <span class="cp">$4,000</span><span class="cn">Growth</span>
+          </div>
+          <div class="ctab" data-p="impact" onclick="cpkg(this,'grp')">
+            <span class="cp">$6,500</span><span class="cn">Impact</span>
+          </div>
+        </div>
+
+        <!-- Individual inputs -->
+        <div class="calc-inputs" id="inputsInd">
+          <div class="ci">
+            <label>Sessions: <span id="sessDisp" style="color:#fff;font-weight:600">1</span></label>
+            <input type="range" id="sessSlider" min="1" max="24" value="1" step="1" oninput="sessChange(this)">
+            <div class="cv"><span>1</span><span>6</span><span>12</span><span>24</span></div>
+          </div>
+          <div class="ci">
+            <label>Frequency / year: <span id="freqIndDisp" style="color:#fff;font-weight:600">1</span></label>
+            <input type="range" id="freqIndSlider" min="1" max="4" value="1" step="1" oninput="freqIndChange(this)">
+            <div class="cv"><span>1×</span><span>2×</span><span>3×</span><span>4×</span></div>
+          </div>
+        </div>
+
+        <!-- Group inputs -->
+        <div class="calc-inputs" id="inputsGrp" style="display:none">
+          <div class="ci">
+            <label>Employees: <span id="empDisp" style="color:#fff;font-weight:600">10</span></label>
+            <input type="range" id="empSlider" min="5" max="200" value="10" step="1" oninput="empChange(this)">
+            <div class="cv"><span>5</span><span>50</span><span>100</span><span>200</span></div>
+          </div>
+          <div class="ci">
+            <label>Sprints / year: <span id="freqGrpDisp" style="color:#fff;font-weight:600">1</span></label>
+            <input type="range" id="freqGrpSlider" min="1" max="4" value="1" step="1" oninput="freqGrpChange(this)">
+            <div class="cv"><span>1×</span><span>2×</span><span>3×</span><span>4×</span></div>
+          </div>
+        </div>
+
+        <div class="calc-out">
+          <div class="co"><div class="co-v" id="rTotal">$400</div><div class="co-l">Total quote</div></div>
+          <div class="co"><div class="co-v" id="rPP">$400</div><div class="co-l" id="rPPLabel">Per session</div></div>
+          <div class="co"><div class="co-v gd" id="rAnn">$400/yr</div><div class="co-l">Annual value</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel panel-dark">
+      <div class="animate"><span class="eyebrow ey-light">Quote Breakdown</span></div>
+      <div class="animate">
+        <h2 class="title wh" style="font-size:1.7rem">How the<br><em>numbers work</em></h2>
+        <div class="accent-line"></div>
+      </div>
+      <div class="breakdown-box animate" style="margin-top:.85rem">
+        <div class="bd-card bd-green">
+          <div class="bd-label" id="bdTitle">1:1 Coaching · 1 session</div>
+          <div class="bd-body" id="bdFormula">
+            Base $400 per session × 1 session<br>
+            = <strong style="color:#fff">$400 total</strong> &nbsp;·&nbsp; $400 per session
+          </div>
+        </div>
+        <div class="bd-card bd-gold">
+          <div class="bd-label">Business context</div>
+          <div class="bd-body" id="bdContext">
+            Average Australian mid-level employee replacement cost: <strong style="color:var(--gold)">$23,000–$40,000</strong>. Prevention through structured coaching makes this a low-risk operational investment.
+          </div>
+        </div>
+        <div class="bd-card bd-grey">
+          <div class="bd-label">Annual & 3-year value</div>
+          <div class="bd-body" id="bdLTV">
+            1 session this year = $400 annually<br>
+            3-year LTV at this cadence: <strong style="color:#fff">$1,200</strong>
+          </div>
+        </div>
+      </div>
+      <p class="animate" style="font-size:.65rem;color:rgba(165,214,167,.3);margin-top:.5rem">Replacement cost data: Edwards HR Australia, 2025 · Australian HR Institute</p>
+    </div>
+  </div>
+  <span class="snum">2 / 3</span>
+</div>
+
+<!-- ════════ SLIDE 3 — PRICING ANALYSIS ════════ -->
+<div class="slide bg-split" id="s2">
+  <div class="panel panel-dark">
+    <div class="animate"><span class="eyebrow ey-light">Pricing Analysis &nbsp;·&nbsp; Mohit</span></div>
+    <div class="animate">
+      <h2 class="title wh">We don't compete<br><em>on price.</em></h2>
+      <div class="accent-line"></div>
+      <p class="sub lt">BalanceEdge is a performance investment. Pricing signals quality.</p>
+    </div>
+
+    <div class="animate">
+      <div class="philo-box">
+        <div class="philo-title">Our Pricing Philosophy</div>
+        <div class="philo-list">
+          <div class="philo-item">
+            <div class="philo-dot"></div>
+            <div class="philo-text">Priced to reflect <strong>outcome value</strong>, not time cost. Every package includes a written report — that is what competitors don't deliver.</div>
+          </div>
+          <div class="philo-item">
+            <div class="philo-dot"></div>
+            <div class="philo-text">Positioned against <strong>EAPs and consultants</strong> — not lunch-and-learn vendors.</div>
+          </div>
+          <div class="philo-item">
+            <div class="philo-dot"></div>
+            <div class="philo-text">Coaches paid hourly — pricing accounts for delivery cost AND program value.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="animate">
+      <div class="callout-mid">
+        <div class="callout-mid-title">If a client asks "Why is it so cheap?"</div>
+        <div class="callout-mid-body">That question means the price is <strong>too low</strong>. Every tier sits comfortably in the <strong>mid-to-premium range</strong> of the AU corporate wellness market.</div>
+      </div>
+    </div>
+
+    <p class="animate src-line">Sources: IMARC Group, 2025 · Wellable, 2025 · IBISWorld AU, 2025</p>
+  </div>
+
+  <div class="panel panel-light">
+    <div class="animate"><span class="eyebrow ey-dark">Market Benchmark</span></div>
+    <div class="bench-tbl animate">
+      <table class="tbl">
+        <thead><tr><th>Provider</th><th>Price (AUD)</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>Half-day Workshop</td><td>$2,500–$4,500</td><td><span class="ctag ctag-mid">Limited report</span></td></tr>
+          <tr><td>Full-day Program</td><td>$5,000–$9,000</td><td><span class="ctag ctag-mid">Slides + debrief</span></td></tr>
+          <tr><td>EAP Platform / year</td><td>$150–$400/pp/yr</td><td><span class="ctag ctag-low">App only</span></td></tr>
+          <tr><td>Exec Coaching 1:1</td><td>$400–$900/session</td><td><span class="ctag ctag-hi">Individual only</span></td></tr>
+          <tr><td>Bounce Global</td><td>$6,000–$15,000+</td><td><span class="ctag ctag-hi">High commitment</span></td></tr>
+          <tr class="be"><td><strong>BalanceEdge Sprints</strong></td><td>$2,800–$6,500 base</td><td><span class="ctag ctag-be">Reports + roadmap</span></td></tr>
+          <tr class="be"><td><strong>BalanceEdge 1:1</strong></td><td>$400/session</td><td><span class="ctag ctag-be">Coaching + summary</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="animate" style="margin-top:.6rem">
+      <div style="background:rgba(76,175,80,.15);border:1px solid rgba(76,175,80,.4);border-radius:8px;padding:.6rem .9rem;text-align:center">
+        <div style="font-size:.78rem;color:var(--gm);font-weight:600">Mid-to-premium price point · Outcome-defined deliverables</div>
+      </div>
+    </div>
+
+    <!-- Objection handling -->
+    <div class="animate" style="margin-top:.7rem">
+      <div style="font-size:.7rem;font-weight:700;color:var(--gm);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">When the price gets pushed back on</div>
+      <div class="obj-list" style="margin-top:0">
+        <div class="obj">
+          <div class="obj-q">"Why is it so expensive?"</div>
+          <div class="obj-a">Because we deliver a <strong>written report and measurable outcomes</strong> — not just a session. Replacing one Australian mid-level employee costs <strong>$23K–$40K</strong>.</div>
+        </div>
+        <div class="obj">
+          <div class="obj-q">"We can get coaching cheaper elsewhere."</div>
+          <div class="obj-a">You can get a single session cheaper. You can't get structured programs with intake analysis, manager debriefs, and written reports at this price.</div>
+        </div>
+      </div>
+    </div>
+    <p class="animate src-line d">Edwards HR Australia, 2025 · Australian HR Institute · IMARC Group, 2025</p>
+  </div>
+  <span class="snum dk">3 / 3</span>
+</div>
+
+</div><!-- /deck -->
+
+<script>
+var TOTAL=3;
+var cur=0;
+var LABELS=['Pricing Strategy','Live Calculator','Analysis & Objections'];
+
+// ─── Slide navigation ─────────────────────────────────
+function go(d){
+  var sl=document.querySelectorAll('.slide');
+  sl[cur].classList.remove('active');
+  sl[cur].classList.add('prev');
+  var old=cur;
+  setTimeout(function(){sl[old].classList.remove('prev');},500);
+  cur=Math.max(0,Math.min(TOTAL-1,cur+d));
+  sl[cur].classList.add('active');
+  upNav();
+}
+function goTo(i){if(i!==cur)go(i-cur);}
+function upNav(){
+  document.getElementById('counter').textContent=(cur+1)+' / '+TOTAL;
+  document.getElementById('prevBtn').disabled=cur===0;
+  document.getElementById('nextBtn').disabled=cur===TOTAL-1;
+  document.getElementById('progFill').style.width=((cur+1)/TOTAL*100)+'%';
+  var dots=document.querySelectorAll('.dot');
+  for(var i=0;i<dots.length;i++){dots[i].classList.toggle('on',i===cur);}
+}
+(function(){
+  var w=document.getElementById('dotWrap');
+  for(var i=0;i<TOTAL;i++){
+    var d=document.createElement('div');
+    d.className='dot'+(i===0?' on':'');
+    d.title=LABELS[i];
+    (function(idx){d.onclick=function(){goTo(idx);};})(i);
+    w.appendChild(d);
+  }
+})();
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){go(1);}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){go(-1);}
+});
+
+// ─── Slide 1: Package toggle (Individual / Group) ──────
+function togglePkgs(mode){
+  document.getElementById('viewInd').classList.toggle('on', mode==='ind');
+  document.getElementById('viewGrp').classList.toggle('on', mode==='grp');
+  document.getElementById('tIndBtn').classList.toggle('on', mode==='ind');
+  document.getElementById('tGrpBtn').classList.toggle('on', mode==='grp');
+}
+
+// ─── Slide 2: Live calculator ───────────────────────────
+var PKG_GRP={
+  starter:{base:2800,extra:90,baseEmp:15,name:'Starter Sprint'},
+  growth:{base:4000,extra:130,baseEmp:50,name:'Growth Sprint'},
+  impact:{base:6500,extra:200,baseEmp:999,name:'Impact Sprint'}
+};
+var PKG_IND={
+  'ind-single':{base:400,name:'1:1 Coaching · Per Session',perLabel:'Per session'},
+  'ind-sub':{base:1200,name:'1:1 Coaching · Monthly Plan',perLabel:'Per month'}
+};
+
+var calcMode='ind';       // 'ind' or 'grp'
+var cPkg='ind-single';    // active package id
+var cSess=1, cFreqInd=1;  // individual mode state
+var cEmp=10, cFreqGrp=1;  // group mode state
+
+function setCalcMode(mode){
+  calcMode=mode;
+  document.getElementById('cmIndBtn').classList.toggle('on', mode==='ind');
+  document.getElementById('cmGrpBtn').classList.toggle('on', mode==='grp');
+  document.getElementById('calcTabsInd').style.display = mode==='ind' ? 'grid' : 'none';
+  document.getElementById('calcTabsGrp').style.display = mode==='grp' ? 'grid' : 'none';
+  document.getElementById('inputsInd').style.display = mode==='ind' ? 'grid' : 'none';
+  document.getElementById('inputsGrp').style.display = mode==='grp' ? 'grid' : 'none';
+
+  // Reset active package to first of that mode
+  if(mode==='ind'){
+    cPkg='ind-single';
+    document.querySelectorAll('#calcTabsInd .ctab').forEach(function(t,i){t.classList.toggle('on',i===0);});
+  } else {
+    cPkg='starter';
+    document.querySelectorAll('#calcTabsGrp .ctab').forEach(function(t,i){t.classList.toggle('on',i===0);});
+  }
+  calcUp();
+}
+
+function fmt(n){return '$'+Math.round(n).toLocaleString();}
+
+function calcUp(){
+  if(calcMode==='ind'){
+    var p=PKG_IND[cPkg];
+    var single, total, annual, perUnit, perLabel;
+
+    if(cPkg==='ind-single'){
+      // Per-session model: total = sessions × $400, annual = total × frequency
+      single  = p.base * cSess;
+      annual  = single * cFreqInd;
+      perUnit = p.base;
+      perLabel= 'Per session';
+    } else {
+      // Monthly subscription: $1,200/mo
+      single  = p.base;         // monthly fee
+      annual  = p.base * 12;    // 12 months
+      perUnit = p.base;
+      perLabel= 'Per month';
+    }
+
+    document.getElementById('rTotal').textContent   = fmt(single) + (cPkg==='ind-sub'?'/mo':'');
+    document.getElementById('rPP').textContent      = fmt(perUnit) + (cPkg==='ind-sub'?'/mo':'');
+    document.getElementById('rPPLabel').textContent = perLabel;
+    document.getElementById('rAnn').textContent     = fmt(annual)+'/yr';
+
+    var ltv3 = annual * 3;
+    if(cPkg==='ind-single'){
+      document.getElementById('bdTitle').textContent  = p.name + ' · ' + cSess + ' session' + (cSess>1?'s':'');
+      document.getElementById('bdFormula').innerHTML  =
+        'Base ' + fmt(p.base) + ' per session × ' + cSess + ' session' + (cSess>1?'s':'') + '<br>' +
+        '= <strong style="color:#fff">' + fmt(single) + ' total</strong> &nbsp;·&nbsp; ' + fmt(p.base) + ' per session';
+      document.getElementById('bdLTV').innerHTML      =
+        cSess + ' session(s) × ' + cFreqInd + ' time(s)/yr = ' + fmt(annual) + ' annually<br>' +
+        '3-year LTV: <strong style="color:#fff">' + fmt(ltv3) + '</strong>';
+    } else {
+      document.getElementById('bdTitle').textContent  = p.name;
+      document.getElementById('bdFormula').innerHTML  =
+        'Monthly subscription · ' + fmt(p.base) + '/month<br>' +
+        '= <strong style="color:#fff">' + fmt(annual) + ' annually</strong> &nbsp;·&nbsp; 3 sessions/month included';
+      document.getElementById('bdLTV').innerHTML      =
+        fmt(p.base) + '/month × 12 months = ' + fmt(annual) + ' annually<br>' +
+        '3-year LTV: <strong style="color:#fff">' + fmt(ltv3) + '</strong>';
+    }
+
+    document.getElementById('bdContext').innerHTML =
+      'Average Australian mid-level employee replacement cost: <strong style="color:var(--gold)">$23,000–$40,000</strong>. ' +
+      'Prevention through structured coaching makes this a low-risk operational investment.';
+  } else {
+    var p=PKG_GRP[cPkg];
+    var extra=Math.max(0,cEmp-p.baseEmp);
+    var single=p.base+extra*p.extra;
+    var annual=single*cFreqGrp;
+    var pp=Math.round(single/cEmp);
+    var ltv3=annual*3;
+
+    document.getElementById('rTotal').textContent   = fmt(single);
+    document.getElementById('rPP').textContent      = fmt(pp);
+    document.getElementById('rPPLabel').textContent = 'Per person';
+    document.getElementById('rAnn').textContent     = fmt(annual)+'/yr';
+
+    document.getElementById('bdTitle').textContent  = p.name + ' · ' + cEmp + ' employees';
+    var addons = extra>0 ? ' + ' + extra + ' add-ons (' + fmt(p.extra) + ' each)' : '';
+    document.getElementById('bdFormula').innerHTML  =
+      'Base ' + fmt(p.base) + addons + '<br>' +
+      '= <strong style="color:#fff">' + fmt(single) + ' total</strong> &nbsp;·&nbsp; ' + fmt(pp) + ' per person';
+    document.getElementById('bdContext').innerHTML =
+      'Average Australian mid-level employee replacement cost: <strong style="color:var(--gold)">$23,000–$40,000</strong>. ' +
+      'Preventing a single resignation pays for the entire engagement.';
+    document.getElementById('bdLTV').innerHTML      =
+      cFreqGrp + ' sprint' + (cFreqGrp>1?'s':'') + '/yr = ' + fmt(annual) + ' annually<br>' +
+      '3-year LTV: <strong style="color:#fff">' + fmt(ltv3) + '</strong>';
+  }
+}
+
+function cpkg(el,mode){
+  var container = mode==='ind' ? '#calcTabsInd' : '#calcTabsGrp';
+  document.querySelectorAll(container+' .ctab').forEach(function(t){t.classList.remove('on');});
+  el.classList.add('on');
+  cPkg = el.getAttribute('data-p');
+  calcUp();
+}
+
+function sessChange(el){cSess=parseInt(el.value);document.getElementById('sessDisp').textContent=cSess;calcUp();}
+function freqIndChange(el){cFreqInd=parseInt(el.value);document.getElementById('freqIndDisp').textContent=cFreqInd;calcUp();}
+function empChange(el){cEmp=parseInt(el.value);document.getElementById('empDisp').textContent=cEmp;calcUp();}
+function freqGrpChange(el){cFreqGrp=parseInt(el.value);document.getElementById('freqGrpDisp').textContent=cFreqGrp;calcUp();}
+
+calcUp();
+upNav();
+</script>
+</body>
+</html>
